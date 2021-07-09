@@ -1,4 +1,8 @@
 class Memory {
+  /**
+   * @class
+   * @param {Object} memory object containing the initial status of the agent.data_point
+   */
   constructor(memory) {
     // console.log(memory);
     this.memory = {};
@@ -23,6 +27,10 @@ class Memory {
     })
   }
 
+  /**
+   * adds a datapoint to the memory of the agent
+   * @param {Object} memory data_point passed from the agent class
+   */
   add_memory(memory) {
     Object.keys(memory).forEach(key => {
       const data = memory[key];
@@ -48,6 +56,11 @@ class Memory {
     const time_slider = document.getElementById('time-slider')
     time_slider.setAttribute('max', array_length);
   }
+  /**
+   * returns an index give a key
+   * @param {String} key query
+   * @returns {Number}
+   */
   get_index(key) {
     let index = null;
     Object.keys(this.memory).forEach(item => {
@@ -57,11 +70,20 @@ class Memory {
     })
     return index;
   }
+  /**
+   * returns a snapshot of the memories of an agentt
+   * @param {Number} filter how much memories need to be filtered 
+   * @returns {Object} either the full memory or just a snapshot
+   */
   get_memories(filter) {
     if (typeof filter === 'string') return this.memory;
     else return this.filter_memories(filter)
   }
-
+  /**
+   * returns a snapshot of memories
+   * @param {Number} filter 
+   * @returns {Object}
+   */
   filter_memories(filter) {
     const result = {};
     const slice = 20;
@@ -84,7 +106,7 @@ class Memory {
     const y = last_date.getFullYear();
 
     const current_year = new Date().getFullYear();
-    
+
     set_date(y - current_year, m, d, h);
 
     return result

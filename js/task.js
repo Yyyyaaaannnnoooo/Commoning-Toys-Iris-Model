@@ -1,8 +1,8 @@
 class Task {
   /**
    * The task Object it takes a a task_object with the specification
-   * for the amount of time the task takes how often neeeds to be executed each day
-   * and the name of the task
+   * for the amount of time the task takes to be done and how often it needs to be executed each day
+   * as well as the name of the task
    * @param {Object} task_object a task object
    * @param {Number} global_resting_time amount of time/value that the task can give to the agent 
    */
@@ -57,6 +57,13 @@ class Task {
    * this method is called every tick by decreasing
    * the urgency when it reaches 0 it wil be reset to its original value.
    */
+
+  /**
+   * This method updates the urgency when it reaches 0 
+   * the task will excute the chooseAgent() method
+   * to select an agent to be assigned to
+   * @param {Array} agents 
+   */
   updateUrgency(agents) {
     this.urgency -= timeUpdate();
     if (this.urgency <= 0) {
@@ -64,7 +71,7 @@ class Task {
       this.urgency = this.urgencyReset;
       // every time the uregency reaches 0 we update the value in the future
       // the preference of the agent may vary according on how often he executed the same task
-      if(!this.spending_model)this.updateValue(agents);// we update the value only when the mocdel runs on the accumulate model
+      if (!this.spending_model) this.updateValue(agents);// we update the value only when the mocdel runs on the accumulate model
       this.executed++;
       // here we choose the agent to carry out the task
       this.chooseAgent(agents);
@@ -72,7 +79,9 @@ class Task {
     }
   }
   /**
-   * the value is defined by the amount of the agent that want to take the task.
+   * Updates the value of the task inverse proportionally to 
+   * the amount of agent who have this task as their preferred task
+   * this makes the most disliked taskes the most valuable
    * @param {Array} agents 
    */
   updateValue(agents) {
@@ -125,6 +134,10 @@ class Task {
     return;
   }
 
+  /**
+   * updates the coin reserve of the task
+   * @param {Number} amount_of_time 
+   */
   updateGRT(amount_of_time) {
 
     this.time_coins_reserve += amount_of_time;
@@ -132,11 +145,7 @@ class Task {
   }
 
   /**
-   * The task chooses one agent from the available pool.
-   * The task is assigned by picking enough agents that with 
-   * their skill will reduce urgency to 0.
-   * Inside here we need take in consideration the trade function 
-   * of the agent.
+   * This method selects the agents that are available to do the task
    * @param {Array} agents 
    */
   chooseAgent(agents) {
@@ -154,7 +163,7 @@ class Task {
     // here we select the swapping agent if there is any
     swapping_agents = swapping_agents.filter(agent => agent.swap_task === this.type);
     // console.log(`swapping agents with ${this.type}: ${swapping_agents.length}`);
-    if(swapping_agents.length > 0){
+    if (swapping_agents.length > 0) {
       // here we pick a random agent that has swapped for this task
       const rand_idx = Math.floor(Math.random() * swapping_agents.length);
       const chosen_agent = swapping_agents[rand_idx];
@@ -169,7 +178,7 @@ class Task {
     this.agentsPool = available_agents.filter(agent => agent.has_swapped === false);
 
     // what if there is no available agents? brute force
-    if(this.agentsPool.length <= 0){
+    if (this.agentsPool.length <= 0) {
       // console.log('no agents available... brute forcing...');
       this.bruteForceTask(agents);
       // we return as the task gets brute-forced
@@ -221,6 +230,10 @@ class Task {
     }
   }
 
+  /**
+   * This method assignes a task to agents who are not available to work, like resting or swapping
+   * @param {Array} agents 
+   */
   bruteForceTask(agents) {
     // //assigns the task to someone as next task to do.
     // console.log('BRUTE FORCE!!!');
@@ -277,7 +290,7 @@ class Task {
     // }
   }
   /**
-   * 
+   * returns the amount of time an agent needs to complete the task give it's skill level
    * @param {Number} skill_level the skill level for this task
    * @returns the amount of time the agent needs to complewte the task
    */

@@ -13,8 +13,9 @@ class Behavior {
    *       goodwill:    [0, 1]  // accumulate  
    *       planning: {Object}               
    *   }
-   * @param {JSON} _traits is an object containing two values: tendency to rest over work and tendency to repeat same task over curiosity
-   * @param {*} _agent 
+   * @class
+   * @param {Object} _traits is an object containing two values: tendency to rest over work and tendency to repeat same task over curiosity
+   * @param {Object} _agent an object built with the agent class
    */
   constructor(_traits, _agent) {
     this.traits = _traits;
@@ -75,6 +76,14 @@ class Behavior {
     return this.compute_decision(agent, task);;
   }
 
+  /**
+   * computes curiosity, perfectionism, endurance and goodwill of the agent
+   * @param {Array} agent_archive Array of recent actions he like working, swapping and resting
+   * @param {String} task_name 
+   * @param {Object} agent an agent class object
+   * @param {Object} task a task class object
+   * @param {Array} agents Array of agents
+   */
   compute_traits(agent_archive, task_name, agent, task, agents) {
     this.computed_traits.curiosity = this.compute_curiosity(agent_archive, task_name);
     this.computed_traits.perfectionism = this.compute_perfectionism(agent, task_name);
@@ -91,6 +100,13 @@ class Behavior {
     };
   }
 
+  /**
+   * This method returns whether the agent will respond to the assigned task
+   * it might take it or swap or rest. in the last two cases the method returns false
+   * @param {Object} agent an agent class object
+   * @param {Object} task a task class object
+   * @returns {boolean} 
+   */
   compute_decision(agent, task) {
     // console.log('compute decision...');
     let result = false;
@@ -128,11 +144,16 @@ class Behavior {
     return result;
   }
 
+  /**
+   * This method returns whether the agent will rest or not
+   * @param {Object} agent an agent class object
+   * @param {Object} task a task class object
+   * @returns {boolean}
+   */
   compute_resting(agent, task) {
     // console.log(agent);
     let result = false;
-    // first we handle the case of resting therefore if endurance is lower than 0.3
-    // if the agents endurance reaches a treshold
+    // if the agents endurance reaches a threshold
     // first we handle the case of the spending model
     if (agent.spending_model) {
       // first we need to get the archive of the decisions
@@ -146,13 +167,13 @@ class Behavior {
       }
       return result;
     } else {
+      // first we handle the case of resting therefore if endurance is lower than 0.3
+      // in here we handle the coins aspect
+      // does the agent have enough money?
       if (this.computed_traits.endurance < 0.3 && agent.time_coins >= task.aot) {
-        // in here we handle the coins aspect
-        // does the agent have enough money?
         // add rest to the agent task archive
         agent.push_to_decision_archive('rest');
         //if the agent has enough time coins he rests and tells the task that he rests
-        // console.log('agent resting...');
         agent.rest(task);
         result = true;
         return result;
@@ -164,6 +185,12 @@ class Behavior {
       }
     }
   }
+  /**
+   * returns whether the agent is going to rest given the history of his former decisions
+   * this method is only used when the model is set to time banking or spending model
+   * @param {Array} decision_archive Array containing the past decisions the agent made when asked to execute a task
+   * @returns {boolean}
+   */
   compute_decision_resting(decision_archive) {
     let result = false;
     const work_archive = decision_archive.filter(result => result.decision === 'work');
@@ -194,7 +221,12 @@ class Behavior {
     }
     return result
   }
-
+  /**
+   * returns whether the agent is going to rest given the history of his former decisions when the model is set to be compact
+   * this method is only used when the model is set to time banking or spending model
+   * @param {Array} decision_archive Array containing the past decisions the agent made when asked to execute a task
+   * @returns {boolean}
+   */
   compute_compact_resting(decision_archive) {
     let result = false;
     // let period_of_month = undefined;
@@ -303,6 +335,7 @@ class Behavior {
     }
   }
   /**
+   * this method computes the perfectionsim of the agent
    * @param {Object} agent
    * @param {String} task_name
    * @returns an object with the computed value between [0, 1] and a suggested task to swap
@@ -427,7 +460,7 @@ class Behavior {
    * and we subtract the two who scored the worst  ad and we compute the sign [+, 0, -]
    * than we use the sign to add or remove value to the preference for that task.
    * this system has the advantage of being a more general way to update preference for a task,
-   * as it take in consideration the fact that agents may prefer a task that doesn't
+   * as it takes in consideration the fact that agents may prefer a task that doesn't
    * score good with the dominant trait, but that nevertheless has scored good with
    * the other traits, this could also be used to alter the traits, making the traits more dynamic
    * @param {Object} agent 
@@ -447,12 +480,20 @@ class Behavior {
     const skill_sum = skill > 0.5 ? skill : -(skill);
     const sum = Math.abs(results[2] - (results[0] + results[1])) > 0.5 ? 1 : -1;
     const agent_fld = (agent.FLD / MAXIMUM) - 0.5;
-    agent_pref.task_preference += sum * endurance * skill_sum;// this 25 is here to make the gain and drop in preference more marked
+    agent_pref.task_preference += sum * endurance * skill_sum * 25;// this 25 is here to make the gain and drop in preference more marked
     agent_pref.task_preference = clamp(agent_pref.task_preference, MINIMUM, MAXIMUM);
   }
+
+  /**
+   * Set the traits
+   * @param {Object} _traits 
+   */
   setType(_traits) {
     this.traits = _traits;
   }
+  /**
+   * @returns {Number} endurance of the agent
+   */
   get_endurance() {
     return this.computed_traits.endurance;
   }

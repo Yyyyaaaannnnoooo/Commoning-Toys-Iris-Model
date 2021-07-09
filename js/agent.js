@@ -1,9 +1,15 @@
 class Agent {
+  /**
+   * Class describing the single agent of the community
+   * @class
+   * @param {Number} id 
+   * @param {Object} _traits Object containing the values for the traits that determine the behaviour of the agent
+   * @param {String} model_type how the model works spending time [time banking] or accumulation
+   * @param {Number} monthly_hours number of hours each agent provides to the community in the time-spending model
+   */
   constructor(id, _traits, model_type, monthly_hours) {
-    const id_len = 4 - id.toString(10).length;
-    let zeroes = ''; 
-    for(let i = 0; i < id_len; i++)zeroes += '0'
-    this.ID = zeroes + id;
+    // set up the id of the agent
+    this.ID = this.make_agent_id(id);
 
     // here we should also populate the select element in the menu
     const select = document.getElementById('agents-list');
@@ -53,7 +59,7 @@ class Agent {
 
     // the next attributes are used for the trading system,
     this.swap_task = '';// this defines the task the agent wants to do
-    this.has_swapped = false;// if has swapped than it will be selecteds for the trade task
+    this.has_swapped = false;// if has swapped than it will be selected for the trade task
     this.totalTaskCompleted = 0;
     this.totalTaskCompletedByAgents = 0;
 
@@ -104,6 +110,23 @@ class Agent {
     this.recordData = false;
   }
 
+  /**
+   * 
+   * @param {Number} id 
+   * @returns convert the number into a 4 digit id
+   */
+  make_agent_id(id) {
+    const id_len = 4 - id.toString(10).length;
+    let zeroes = '';
+    for (let i = 0; i < id_len; i++)
+      zeroes += '0';
+    return zeroes + id;
+  }
+
+  /**
+   * sets the internal time reference of the agent
+   * @param {Object} time_obj 
+   */
   set_time(time_obj) {
     const h = this.initial_date.getHours();
     const d = this.initial_date.getDate();
@@ -124,11 +147,17 @@ class Agent {
   get_date() {
     return this.parsed_clock;
   }
+  /**
+   * @returns the raw agent clock value
+   */
   get_inner_clock() {
     return JSON.parse(JSON.stringify(this.inner_clock));
   }
+  /**
+   * adds a decision [work, swap, rest] to the inner memory of the agent
+   * @param {String} _decision 
+   */
   push_to_decision_archive(_decision) {
-    // TO DO check if the object is correct!
     // obj should be made by a: whether agent has worked, swapped or rested
     // a time reference
     const obj = {
@@ -138,14 +167,25 @@ class Agent {
     this.decision_archive.push(obj);
     this.decision = _decision;
   }
+  /**
+   * @returns {Array} the decisions as an array
+   */
   get_decision_archive() {
     return JSON.parse(JSON.stringify(this.decision_archive));
   }
+  /**
+   * 
+   * @param {String} model_type what kind of model is running
+   * @returns {Number} the monthly hours the agent should work in the case of time-spending model otherwise returns 1
+   */
   get_spending_hours(model_type) {
     if (model_type === 'time-spending') return this.monthly_hours
     else return 1;
   }
 
+  /**
+   * resets the soending hours of the agent
+   */
   reset_spending_time() {
     // this.spending_hours = this.monthly_hours;
     if (this.spending_hours <= 0) {
@@ -163,7 +203,7 @@ class Agent {
     // this.spending_hours = this.monthly_hours + update_hours;
   }
   /**
-   * here the agent works
+   * advances the logic of the agent one step forward
    */
   update() {
     // make the task archive constarined within a max value
@@ -171,6 +211,9 @@ class Agent {
       this.decision_archive.splice(0, 1);
     }
     /**
+     * ____________________________
+     * |||| !!! DEPRECATED !!! ||||
+     * ––––––––––––––––––––––––––––
      * here we need to add the resting 
      * similar to working. resting should also get a timer
      */
@@ -195,10 +238,21 @@ class Agent {
       }
     }
   }
+  /**
+   * this method sytarts the decision making of the agent that
+   * takes place within the bevaviour class
+   * @param {Object} task task object
+   * @param {Array} agents Array of agents
+   * @returns {Boolean} whether the agent swaps the task or not
+   */
   swap_2(task, agents) {
     return this.behavior_exp.decide(task, agents, this);
   }
 
+  /**
+   * increase the stress given a multiplier
+   * @param {Number} mult 
+   */
   increase_stress(mult) {
     const multiplier = mult || 1;
     this.stress += this.stress_increase_val * multiplier;
@@ -206,6 +260,12 @@ class Agent {
     // console.log(this.stress);
   }
 
+  /**
+   * This method can be  used by the agent to know how much a task is valued
+   * @param {Array} agents array of agents
+   * @param {String} task_name name of the task
+   * @returns {Number} the value of a specific task
+   */
   taskValue(agents, task_name) {
     let counter = agents.length;
     const NUMBER_OF_AGENTS = agents.length;
@@ -245,6 +305,10 @@ class Agent {
     // this.makeInfo(`AGENT: ${this.ID} is executing ${task.type}. It will take ${amount_of_time} ticks`);
   }
 
+  /**
+   * puts the agent at rest restoring some of its values
+   * @param {Object} task 
+   */
   rest(task) {
     if (!this.spending_model) {
       this.time_coins -= task.aot; // we could also double this amount
@@ -263,6 +327,10 @@ class Agent {
     // this.setInfo();
   }
 
+  /**
+   * assignes the swapped task to the agent
+   * @param {String} task_name 
+   */
   assign_swapped_task(task_name) {
     // console.log('swap...')
     this.has_swapped = true;
@@ -292,10 +360,13 @@ class Agent {
     // console.log(`result: ${result}`)
     return result;
   }
+
   /**
-   * 
-   * @param {Array} task 
-   * @param {Array} agents 
+   * this method updates all the attributes of an agent
+   * @param {Object} task task object
+   * @param {Array} agents array of agents
+   * @param {Number} _amount_of_time amount of time needed to complete the task
+   * @param {Boolean} brute_forced was the agent brute forced into the task?
    */
   updateAttributes(task, agents, _amount_of_time, brute_forced) {
     /**
@@ -325,6 +396,9 @@ class Agent {
     // this.setInfo();
   }
 
+  /**
+   * updates the agent internal attributes archive over time
+   */
   add_data_to_archive() {
 
     /**
@@ -356,6 +430,11 @@ class Agent {
 
   }
 
+  /**
+   * this method computes the preference of the agent for each task
+   * @param {Object} _task task object
+   * @param {Array} agents array of agents
+   */
   updatePreferences(_task, agents) {
     /**
      * the preferences (skill & preference for a task) get updated
@@ -413,6 +492,7 @@ class Agent {
 
     this.behavior_exp.update_task_preference(this, _task);
   }
+
   /**
    * updates the completed task preference by adding +1
    * @param {String} task_name 
@@ -427,7 +507,12 @@ class Agent {
     });
   }
 
-  updateFLD(agents, task, brute_forced) {// rename me: motivation
+  /**
+   * this method updates the feel like doing attribute of the agent
+   * @param {Array} agents array of agents
+   * @param {Boolean} brute_forced whether the agent was bruteforced or not
+   */
+  updateFLD(agents, brute_forced) {// rename me: motivation
     /**
       * this algorithm looks how much the other agents have been 
       * working. If the others are working more than this agent then
@@ -457,6 +542,7 @@ class Agent {
   }
 
   /**
+   * returns the preference of the the agent for a specific task
    * @param {String} task_name 
    * @return the preferences of that specific task
    */
@@ -533,7 +619,7 @@ class Agent {
         task_name: el.type,
         completed: 0, // how many times the task has been completed
         skill_level: 0,
-        task_preference: 0,
+        task_preference: Math.floor(Math.random() * 50),
         forget_rate: (10 + Math.floor(Math.random() * 10)) / 100,
         forget_skill: () => {
           // console.log('forget rate ' + el.type + ' ' + result[el.type].forget_rate)
@@ -565,6 +651,19 @@ class Agent {
 
 
 
+  /*
+   /$$$$$$$  /$$$$$$$$ /$$$$$$$  /$$$$$$$  /$$$$$$$$  /$$$$$$   /$$$$$$  /$$$$$$$$ /$$$$$$$$ /$$$$$$$
+  | $$__  $$| $$_____/| $$__  $$| $$__  $$| $$_____/ /$$__  $$ /$$__  $$|__  $$__/| $$_____/| $$__  $$
+  | $$  \ $$| $$      | $$  \ $$| $$  \ $$| $$      | $$  \__/| $$  \ $$   | $$   | $$      | $$  \ $$
+  | $$  | $$| $$$$$   | $$$$$$$/| $$$$$$$/| $$$$$   | $$      | $$$$$$$$   | $$   | $$$$$   | $$  | $$
+  | $$  | $$| $$__/   | $$____/ | $$__  $$| $$__/   | $$      | $$__  $$   | $$   | $$__/   | $$  | $$
+  | $$  | $$| $$      | $$      | $$  \ $$| $$      | $$    $$| $$  | $$   | $$   | $$      | $$  | $$
+  | $$$$$$$/| $$$$$$$$| $$      | $$  | $$| $$$$$$$$|  $$$$$$/| $$  | $$   | $$   | $$$$$$$$| $$$$$$$/
+  |_______/ |________/|__/      |__/  |__/|________/ \______/ |__/  |__/   |__/   |________/|_______/
+  
+  
+  
+  */
 
 
   /**

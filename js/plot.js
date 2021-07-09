@@ -1,8 +1,12 @@
 class Plot {
+  /**
+   * plot clas that handles the SVG visualizations of the model
+   * @class
+   */
   constructor(datapoint) {
     /**
      * because of how the data is structured in the model we need here a way to 
-     * transform in dtatpoints that are better readable for d3js
+     * transform in datapoints that are better readable for d3js
      * therefore we extract all the attributes of the object and we transform
      * it into an dummy object with arrays that can be used within d3js
      */
@@ -24,6 +28,9 @@ class Plot {
   }
 
 
+  /**
+   * @returns {Object} the dimension by which the visualization can be shown
+   */
   get_dims() {
     return {
       w: document.getElementById('chart').getBoundingClientRect().width,
@@ -31,6 +38,9 @@ class Plot {
     }
   }
 
+  /**
+   * initialize bar chart according to c3.js standards
+   */
   init_bar_chart() {
     this.bar_chart = c3.generate({
       bindto: '#bar-chart',
@@ -94,6 +104,9 @@ class Plot {
     })
   }
 
+  /**
+   * initialize pie chart according to c3.js standards
+   */
   init_pies() {
     this.pies_1 = c3.generate({
       bindto: '#pie-1',
@@ -154,6 +167,10 @@ class Plot {
       }
     })
   }
+
+  /**
+   * initialize chart according to c3.js standards
+   */
   init_chart() {
     this.chart = c3.generate({
       bindto: '#chart',
@@ -223,7 +240,7 @@ class Plot {
     })
   }
   /**
-   * 
+   * updates the main chart data
    * @param {Array} data Agents data
    */
   update_chart(data) {
@@ -236,6 +253,10 @@ class Plot {
     });
   }
 
+  /**
+   * updates the pie chart data
+   * @param {Array} data Agents data
+   */
   update_pies(data) {
     // // here we alter the bar informing how many agents are working resting etc.
     // // console.log(this.agents);
@@ -260,6 +281,10 @@ class Plot {
     })
   }
 
+  /**
+   * updates the bar chart data
+   * @param {Array} data Agents data
+   */
   update_bar_chart(data) {
     this.bar_chart.load({
       json: data,
@@ -273,6 +298,11 @@ class Plot {
     this.previous_data = data;
   }
 
+  /**
+   * returns the median values of a the various attributes of the agents
+   * @param {Array} arr agents data with the various attributes
+   * @returns {Array}
+   */
   get_median_values(arr) {
     // const 
     const median = { date: arr[0].memories.parsed_clock };
@@ -305,6 +335,11 @@ class Plot {
     }
     return median;
   }
+  /**
+   * parses an Object of agents attributes into an Array for readability in c3.js
+   * @param {Object} obj 
+   * @returns {Array}
+   */
   parse_data(obj) {
     // console.log(obj);
     const values = [];
@@ -322,10 +357,18 @@ class Plot {
     })
     return values
   }
+  /**
+   * converts a boolean to a binary representation
+   * @param {Boolean} bool 
+   * @returns {Number}
+   */
   bool_to_number(bool) {
     return bool ? 1 : 0;
   }
 
+  /**
+   * Show hide chart
+   */
   toggle() {
     console.log('toggle');
     this.chart.toggle();
@@ -333,10 +376,20 @@ class Plot {
 
 
 
+  /**
+   * shorthand function to create a d3.js object
+   * @param {HTMLElement} pointer html element to attach the c3.js SVG elements
+   * @param {Number} w width
+   * @param {Number} h height
+   * @returns {Object} d3js Object to bind to the input element
+   */
   create_d3_obj(pointer, w, h) {
     return d3.select(pointer).append('svg').attr('width', w).attr('height', h)
   }
 
+  /**
+   * @returns {Number} width of the canvas
+   */
   canvas_w() {
     const info = document.getElementById('info-window');
     const w = info.getBoundingClientRect().width;
@@ -344,6 +397,9 @@ class Plot {
     return innerWidth - w;
   };
 
+  /**
+   * @returns {Number} height of the canvas
+   */
   canvas_h() {
     const footer = document.getElementById('footer');
     const h = footer.getBoundingClientRect().height;

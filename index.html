@@ -24,6 +24,7 @@
 
 <body>
   <div id="p5Sketch"></div>
+  <!-- Visualizations plots, bar charts etc. -->
   <div class="viz-container">
     <div class="header">
 
@@ -178,6 +179,41 @@
             multiple onchange="load_traits(this)"></select>
         </div>
       </div>
+      <div class="model-settings box" style="margin-bottom: 1rem;">
+        <div class="model-settings-item" id="model-type">
+          <i>what kind of model should the community run?</i> <br>
+          <input type="radio" name="model-type" value="time-accumulate" autocomplete="off"
+            onchange="update_behavior_setting_menu(this); update_config()"><label
+            for="time-accumulate">time-accumulate</label> <br>
+          <input type="radio" name="model-type" value="time-spending" autocomplete="off"
+            onchange="update_behavior_setting_menu(this); update_config()" checked><label
+            for="time-spending">time-spending</label>
+          <input type="number" value="30" id="monthly-hours" autocomplete="off" style="width:30px;"
+            onchange="update_config()"><label> hours per
+            month</label>
+        </div>
+        <div class="model-settings-item">
+          set minimum wage to: <span id="set-min-wage">0</span> <br>
+          <input type="range" min="0" max="10" value="0" autocomplete="off" id="min-wage">
+        </div>
+      
+        <div class="model-settings-item">
+          set stress increment level: <span id="set-stress-increment">1</span> <br>
+          <input type="range" value="1" min="0.2" max="5" step="0.2" autocomplete="off" id="stress-increment">
+        </div>
+      
+      
+        <div class="model-settings-item">
+          set stress decrement level: <span id="set-stress-decrement">1.5</span> <br>
+          <input type="range" value="1.5" min="0.2" max="5" step="0.2" autocomplete="off" id="stress-decrement">
+        </div>
+      
+        <div class="model-settings-item">
+          stop model after: <input type="number" value="12" autocomplete="off" id="stop-model"> months
+        </div>
+      
+      </div>
+
       <div class="traits-input">
         <div class="traits-item" id="trait-0">
           <div class="traits-elt">trait:</div> <input class="traits-txt-input"
@@ -303,49 +339,18 @@
         </div>
       </div>
       <!-- <input id="restart-model" type="checkbox"> restart model? <span id="yes/no">no</span> -->
-      <div class="menu-set-agents box">
+      <div class="menu-set-agents box" data-title="(each set is composed by 4 tasks. Use at least 1 task set for every 12 agents)">
 
-        <div style="font-size: 30px;">Total number of agents: <span id="how-many-agents">16</span></div>
-        How many task-sets:<input
-          data-title="(each set is composed by 4 tasks. Use at least 1 task set for every 12 agents)" type="number"
+        <!-- <div style="font-size: 30px;">Total number of agents: <span id="how-many-agents">16</span></div> -->
+        <div style="font-size: 30px;">How many task-sets?</div>
+        <input
+           type="number"
           value="1" autocomplete="off" id="how-many-task" class="custom-input" onchange="update_config()">
         <!-- <br>
         <i>(each set is composed by 4 tasks. <u style="color: #00f; font-weight:bolder;">Use at least 1 task set for
             every 12 agents</u>)</i> -->
         <!-- set number of players
         <input type="text" value="0" class="custom-input" id="num-players"> <br> -->
-      </div>
-
-      <div class="model-settings box">
-        <div class="model-settings-item" id="model-type">
-          <i>what kind of model should the community run?</i> <br>
-          <input type="radio" name="model-type" value="time-accumulate" autocomplete="off"
-            onchange="update_behavior_setting_menu(this); update_config()"><label for="time-accumulate">time-accumulate</label> <br>
-          <input type="radio" name="model-type" value="time-spending" autocomplete="off"
-            onchange="update_behavior_setting_menu(this); update_config()" checked><label for="time-spending">time-spending</label>
-          <input type="number" value="30" id="monthly-hours" autocomplete="off" style="width:30px;" onchange="update_config()"><label> hours per
-            month</label>
-        </div>
-        <div class="model-settings-item">
-          set minimum wage to: <span id="set-min-wage">0</span> <br>
-          <input type="range" min="0" max="10" value="0" autocomplete="off" id="min-wage">
-        </div>
-
-        <div class="model-settings-item">
-          set stress increment level: <span id="set-stress-increment">1</span> <br>
-          <input type="range" value="1" min="0.2" max="5" step="0.2" autocomplete="off" id="stress-increment">
-        </div>
-
-
-        <div class="model-settings-item">
-          set stress decrement level: <span id="set-stress-decrement">1.5</span> <br>
-          <input type="range" value="1.5" min="0.2" max="5" step="0.2" autocomplete="off" id="stress-decrement">
-        </div>
-
-        <div class="model-settings-item">
-          stop model after: <input type="number" value="12" autocomplete="off" id="stop-model"> months
-        </div>
-
       </div>
 
       <button class="box" id="model-start" onclick="init_model()">START!</button>

@@ -109,7 +109,7 @@ function init_menu() {
   }
 }
 
- 
+
 function update_behavior_setting_menu(elt) {
   console.log(elt.value);
   const hidden = document.getElementsByClassName('hide')
@@ -125,7 +125,10 @@ function update_behavior_setting_menu(elt) {
     }
   }
 }
-
+/**
+ * returns the traits that are inputted in the starter menu
+ * @returns {Array}
+ */
 function extract_traits() {
   // here we need to extract the values of the menu
   const result = [];

@@ -1,4 +1,12 @@
 class IrisModel {
+  /**
+   * @class
+   * @param {Array} traits array of trits that are passed by the initial menu 
+   * @param {Number} min_wage minimum wage of the agents
+   * @param {Number} num_task number of task to be executed per month
+   * @param {String} model_type kind of model running between time-accumulation or time spending aka time-banking 
+   * @param {Number} monthly_hours number of hours each agent ahs to contribute each month
+   */
   constructor(traits, min_wage, num_task, model_type, monthly_hours) {
     this.batch = false;
     this.agents = [];
@@ -121,9 +129,12 @@ class IrisModel {
     // console.log(sum);
     return sum;
   }
+  /**
+   * Steps the model forward in time
+   */
   update() {
     this.setModelTime();
-    
+
     for (const agent of this.agents) {
       agent.set_time(this.model_date);
       agent.update();
@@ -154,6 +165,9 @@ class IrisModel {
     }
   }
 
+  /**
+   * @returns the median values of the different qualities of the agents organized by behavior
+   */
   get_median_values_by_behavior() {
     const medianValuesByBehavior = {};
     for (const behavior of this.traits_list) {
@@ -235,6 +249,10 @@ class IrisModel {
     return medianValuesByBehavior;
   }
 
+  /**
+   * updates the data and al the charts of the visualization
+   * @param {HTMLElelment} elt
+   */
   update_data(elt) {
     let time_filter = 'last';
     if (elt !== undefined) {
@@ -253,13 +271,16 @@ class IrisModel {
     this.plot_pies();
     this.plot_bar_chart();
   }
+  /**
+   * update the bar chart visualization
+   */
   plot_bar_chart() {
 
     let param = this.data.map(datapoint => {
       const val_1_arr = datapoint.memories[this.params[0]]
       const val_2_arr = datapoint.memories[this.params[1]]
       return {
-        value_1: -(val_1_arr[val_1_arr.length -1]),
+        value_1: -(val_1_arr[val_1_arr.length - 1]),
         value_2: (val_2_arr[val_2_arr.length - 1]),
         id: datapoint.id,
         behavior: datapoint.behavior
@@ -269,16 +290,23 @@ class IrisModel {
     this.plot.update_bar_chart(param);
 
   }
+  /**
+   * update pie chart visualization
+   */
   plot_pies() {
     const pie_data = this.data.map(datapoint => {
       return {
         id: datapoint.id,
-        decision: datapoint.memories.decision[datapoint.memories.decision.length -1],
-        task: datapoint.memories.executed_task[datapoint.memories.executed_task.length -1]
+        decision: datapoint.memories.decision[datapoint.memories.decision.length - 1],
+        task: datapoint.memories.executed_task[datapoint.memories.executed_task.length - 1]
       }
     });
     this.plot.update_pies(pie_data);
   }
+
+  /**
+   * update the main chart visualization
+   */
   plot_data() {
     // possibility to filter by behavior
     // more granular filtering is done in plot.js
@@ -313,11 +341,20 @@ class IrisModel {
     }
   }
 
+  /**
+   * show the charts for a specific behavior
+   * @param {HTMLElelment} el 
+   */
   show_behavior(el) {
     this.behavior = el.innerText.toLowerCase();
     this.plot_data()
   }
 
+
+  /**
+   * Filter agents based on what is selected in the menu
+   * @param {HTMLElelment} elt
+   */
   filter_agents(elt) {
     this.filter = []
     for (const el of elt.selectedOptions) {
@@ -327,6 +364,9 @@ class IrisModel {
     this.plot_data();
   }
 
+  /**
+   * filter parameter for the bar chart visualization
+   */
   filter_params() {
 
     const sel_1 = document.getElementById('agents-param-1').value;
@@ -338,12 +378,18 @@ class IrisModel {
 
   }
 
+  /**
+   * reset all filters
+   */
   reset_filters() {
     this.behavior = '';
     this.filter = [];
     this.plot_data();
   }
 
+  /**
+   * updates all the charts and shows them
+   */
   show() { // show isn't the most correct name for this method
 
     this.plot.update(this.get_median_values_by_behavior());
@@ -391,6 +437,10 @@ class IrisModel {
     // // console.log(w_elt.previousElementSibling)
   }
   /**
+   * !!!!!!!!!!!!!!!!!!!!!!!!!!
+   * !!! !!! DEPRECATED !!! !!!
+   * !!!!!!!!!!!!!!!!!!!!!!!!!!
+   * 
    * displays the median values of the agents
    * @param {Array} data array of object containing the median values of the preferences of the agents divided by behavior
    */
@@ -527,6 +577,11 @@ class IrisModel {
     }
   }
 
+  /**
+   * !!!!!!!!!!!!!!!!!!!!!!!!!!
+   * !!! !!! DEPRECATED !!! !!!
+   * !!!!!!!!!!!!!!!!!!!!!!!!!!
+   */
   show_task_archives() {
     const sorted_agents = sort_agents(this.agents);
     noStroke();
@@ -544,6 +599,7 @@ class IrisModel {
       idx_h++;
     }
   }
+
   /**
    * sets the time passed in the form of hours | days | months | yeara
    */
@@ -630,6 +686,11 @@ class IrisModel {
     // })
 
   }
+
+  /**
+   * Teels the model after how many months it should stop running
+   * @param {Number} val 
+   */
   end_after(val) {
     this.termination = val;
   }
@@ -653,10 +714,12 @@ class IrisModel {
     console.log(`agent resting time: ${sumAgent}, task time_coins_reserve: ${sumTask} GLOBAL ${this.GLOBAL_RESTING_TIME}`);
   }
 
+  /**
+   * here we need to redistribute the time coins
+   * between the task to avoid that some tasks accumulate
+   * all the time coins
+   */
   distribute_time_coins() {
-    // here we need to redistribute the time coins
-    // between the task to avoid that some tasks accumulate
-    // all the time coins
     const get_coins = this.tasks.map(result => result.time_coins_reserve)
     const sum = get_coins.reduce((acc, curr) => acc + curr);
     const result = Math.floor(sum / this.tasks.length);
@@ -717,6 +780,11 @@ class IrisModel {
       agent.setInfo();
     }
   }
+
+  /**
+   * DEPRECATED ????
+   * @param {*} val 
+   */
   setView(val) {
     console.log(val);
 
@@ -726,6 +794,10 @@ class IrisModel {
     if (this.showTo > this.agents.length) this.showTo = this.agents.length;
   }
 
+  /**
+   * sets how much the stress should increment
+   * @param {Number} val 
+   */
   set_stress_increment(val) {
     console.log(val)
     for (const agent of this.agents) {
@@ -733,14 +805,22 @@ class IrisModel {
     }
   }
 
+
+
+  /**
+   * sets how much the stress should decrement
+   * @param {Number} val
+   */
   set_stress_decrement(val) {
     console.log(val)
     for (const agent of this.agents) {
       agent.stress_decrease_val = parseFloat(val);
     }
   }
+
+
   /**
-   * player interactions below
+   * All the methods below are DEPRECATED
    */
   playerExecuteTask() {
     // console.log('YES');
