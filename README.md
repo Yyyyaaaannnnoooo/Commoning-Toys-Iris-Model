@@ -1,4 +1,4 @@
-# Iris_Model (beta)
+# [Iris_Model](https://commoning.rocks/models/IrisModel/)
 
 ## Description
 
